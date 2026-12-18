@@ -12,7 +12,7 @@ class AuthApiTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_register_creates_user_with_profile_and_forces_user_role(): void
+    public function test_register_creates_user_with_v3_profile_and_requires_login(): void
     {
         $response = $this->postJson('/api/v1/auth/register', [
             'name' => 'Budi Santoso',
@@ -25,20 +25,15 @@ class AuthApiTest extends TestCase
         $response->assertCreated()
             ->assertJsonPath('data.user.email', 'budi@kampus.ac.id')
             ->assertJsonPath('data.user.role', 'user')
-            ->assertJsonPath('data.user.profile.budget_harian_default', 25000)
+            ->assertJsonPath('data.user.profile.tujuan_diet', 'jaga_bb')
             ->assertJsonMissingPath('data.token');
 
         $this->assertDatabaseCount('personal_access_tokens', 0);
 
-        $this->assertDatabaseHas('users', [
-            'email' => 'budi@kampus.ac.id',
-            'role' => 'user',
-        ]);
-
         $user = User::where('email', 'budi@kampus.ac.id')->firstOrFail();
         $this->assertDatabaseHas('user_profiles', [
             'user_id' => $user->id,
-            'target_air_ml' => 2000,
+            'tujuan_diet' => 'jaga_bb',
         ]);
     }
 
@@ -61,28 +56,26 @@ class AuthApiTest extends TestCase
     {
         $this->seed(DatabaseSeeder::class);
 
-        $badLogin = $this->postJson('/api/v1/auth/login', [
+        $this->postJson('/api/v1/auth/login', [
             'email' => 'mahasiswa@sehatyuk.test',
             'password' => 'SalahPassword!',
-        ]);
-        $badLogin->assertUnauthorized();
+        ])->assertUnauthorized();
 
         $login = $this->postJson('/api/v1/auth/login', [
             'email' => 'mahasiswa@sehatyuk.test',
             'password' => 'UserSehatYuk123!',
         ]);
         $login->assertOk()
-            ->assertJsonPath('data.user.role', 'user');
+            ->assertJsonPath('data.user.role', 'user')
+            ->assertJsonStructure(['data' => ['token', 'user' => ['profile', 'body_metrics']]]);
 
         $token = $login->json('data.token');
-        $this->assertNotEmpty($token);
 
-        $me = $this->withToken($token)->getJson('/api/v1/auth/me');
-        $me->assertOk()->assertJsonPath('data.user.email', 'mahasiswa@sehatyuk.test');
+        $this->withToken($token)->getJson('/api/v1/auth/me')
+            ->assertOk()
+            ->assertJsonPath('data.user.email', 'mahasiswa@sehatyuk.test');
 
-        $logout = $this->withToken($token)->postJson('/api/v1/auth/logout');
-        $logout->assertOk();
-
+        $this->withToken($token)->postJson('/api/v1/auth/logout')->assertOk();
         $this->assertDatabaseCount('personal_access_tokens', 0);
     }
 
@@ -96,7 +89,7 @@ class AuthApiTest extends TestCase
         Sanctum::actingAs($normalUser);
         $this->getJson('/api/v1/admin/status')->assertForbidden();
 
-        $adminUser = User::where('email', 'admin@sehatyuk.test')->firstOrFail();
+        $adminUser = User::where('email', 'admin@gmail.com')->firstOrFail();
         Sanctum::actingAs($adminUser);
         $this->getJson('/api/v1/admin/status')->assertOk();
     }
@@ -121,10 +114,8 @@ class AuthApiTest extends TestCase
 
         $token = $login->json('data.token');
 
-        $response = $this->withToken($token)->getJson('/api/v1/trends/weekly');
-
-        $response->assertOk()
-            ->assertJsonPath('data.is_demo_preview', false)
+        $this->withToken($token)->getJson('/api/v1/trends/weekly')
+            ->assertOk()
             ->assertJsonPath('data.user_name', 'Akun Baru')
             ->assertJsonPath('data.summary.logged_days', 0);
     }

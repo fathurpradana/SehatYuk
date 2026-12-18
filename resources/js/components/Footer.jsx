@@ -1,6 +1,10 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import ScientificSourcesModal from './ScientificSourcesModal';
 
 export default function Footer() {
+    const [sourcesOpen, setSourcesOpen] = useState(false);
+
     return (
         <footer className="mt-16 border-t border-slate-200 bg-white">
             <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
@@ -11,13 +15,15 @@ export default function Footer() {
                                 SY
                             </span>
                             <div>
-                                <p className="text-sm font-bold text-slate-900">SehatYuk</p>
-                                <p className="text-xs text-slate-500">Jaga Badan, Jaga Dompet</p>
+                                <p className="text-sm font-bold text-slate-900">SehatYuk Padang</p>
+                                <p className="text-xs text-slate-500">
+                                    Kota Padang • Proporsi Ideal &amp; Kontrol Gula
+                                </p>
                             </div>
                         </div>
                         <p className="mt-3 text-sm leading-relaxed text-slate-600">
-                            Pendamping kebiasaan sehat dan pengelolaan anggaran makan harian anak kos dengan alur
-                            cek bahan &amp; alat terlebih dahulu sebelum terpaksa beli.
+                            Asisten diet proporsi tubuh ideal, analisis gizi kuliner Padang, dan
+                            pemantau gula harian berbasis TKPI Kemenkes RI &amp; WHO.
                         </p>
                     </div>
 
@@ -28,22 +34,27 @@ export default function Footer() {
                         <ul className="mt-3 space-y-2 text-sm text-slate-600">
                             <li>
                                 <Link to="/" className="hover:text-blue-700">
-                                    Beranda
+                                    Beranda Kesehatan
                                 </Link>
                             </li>
                             <li>
-                                <Link to="/stok-alat" className="hover:text-blue-700">
-                                    Cek Stok &amp; Alat Masak
+                                <Link to="/padang-ai" className="hover:text-blue-700">
+                                    Snap &amp; Cek Gizi AI • Tukar Menu Padang
                                 </Link>
                             </li>
                             <li>
-                                <Link to="/masak-vs-beli" className="hover:text-blue-700">
-                                    Masak vs Beli (3-Tier)
+                                <Link to="/proporsi-target" className="hover:text-blue-700">
+                                    Cek Proporsi Tubuh &amp; Target Diet
                                 </Link>
                             </li>
                             <li>
-                                <Link to="/kebiasaan-sehat" className="hover:text-blue-700">
-                                    Kebiasaan Sehat &amp; Tren
+                                <Link to="/menu-diet" className="hover:text-blue-700">
+                                    Menu Diet 3-Tier &amp; Cek Gula
+                                </Link>
+                            </li>
+                            <li>
+                                <Link to="/tren-edukasi" className="hover:text-blue-700">
+                                    Grafik Tren Mingguan &amp; Artikel Gizi
                                 </Link>
                             </li>
                         </ul>
@@ -54,18 +65,26 @@ export default function Footer() {
                             Catatan Non-Diagnostik
                         </p>
                         <p className="mt-1.5 text-xs leading-relaxed text-amber-950/85">
-                            SehatYuk adalah alat bantu pencatatan kebiasaan harian dan anggaran makan secara
-                            edukatif. Aplikasi ini bukan layanan diagnosis medis, anjuran terapi/obat, ataupun
-                            pengganti tenaga kesehatan profesional.
+                            SehatYuk Padang mengacu pada TKPI Kemenkes RI, Permenkes AKG &amp; Isi
+                            Piringku, G4-G1-L5, WHO, serta Mifflin-St Jeor. Bukan alat diagnosis
+                            medis klinis.
                         </p>
+                        <button
+                            type="button"
+                            onClick={() => setSourcesOpen(true)}
+                            className="mt-2.5 inline-flex text-xs font-extrabold text-amber-900 underline hover:text-amber-700"
+                        >
+                            Lihat 5 Referensi Ilmiah Resmi ↗
+                        </button>
                     </div>
                 </div>
 
                 <div className="mt-8 flex flex-col items-start justify-between gap-2 border-t border-slate-100 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center">
-                    <p>&copy; 2026 Tim Pengembang SehatYuk. Seluruh hak cipta dilindungi.</p>
-                    <p>Sinkron dengan Aplikasi Mobile Flutter &amp; REST API SehatYuk</p>
+                    <p>&copy; 2026 Tim Pengembang SehatYuk Padang. Seluruh hak cipta dilindungi.</p>
+                    <p>Sinkron Web React &amp; Mobile Flutter • REST API v4.0</p>
                 </div>
             </div>
+            <ScientificSourcesModal open={sourcesOpen} onClose={() => setSourcesOpen(false)} />
         </footer>
     );
 }

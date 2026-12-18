@@ -21,18 +21,23 @@ export function setAuthToken(token) {
     }
 }
 
-/**
- * Fetch JSON from the SehatYuk REST API with Sanctum Bearer token and structured error handling.
- *
- * @param {string} path
- * @param {RequestInit} [options]
- * @returns {Promise<any>}
- */
+function buildQuery(params = {}) {
+    const query = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => {
+        if (value !== '' && value !== null && value !== undefined) {
+            query.set(key, String(value));
+        }
+    });
+    const qs = query.toString();
+    return qs ? `?${qs}` : '';
+}
+
 export async function apiRequest(path, options = {}) {
     const token = getAuthToken();
+    const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
     const headers = {
         Accept: 'application/json',
-        'Content-Type': 'application/json',
+        ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(options.headers || {}),
     };
@@ -55,68 +60,75 @@ export async function apiRequest(path, options = {}) {
     return payload;
 }
 
-export function fetchHomeSummary(signal) {
-    return apiRequest('/home-summary', { signal });
-}
+// References & Auth
+export const fetchMasterSlugs = (signal) => apiRequest('/references/slugs', { signal });
+export const registerAccount = (payload) =>
+    apiRequest('/auth/register', { method: 'POST', body: JSON.stringify(payload) });
+export const loginAccount = (payload) =>
+    apiRequest('/auth/login', { method: 'POST', body: JSON.stringify(payload) });
+export const fetchMe = (signal) => apiRequest('/auth/me', { signal });
+export const logoutAccount = () => apiRequest('/auth/logout', { method: 'POST' });
 
-export function fetchMasterSlugs(signal) {
-    return apiRequest('/references/slugs', { signal });
-}
-
-export function previewRecommendations(payload, signal) {
-    return apiRequest('/recommendations/preview', {
+// Home, Body Metrics & Profile
+export const fetchHomeSummary = (signal) => apiRequest('/home-summary', { signal });
+export const calculateBodyMetrics = (payload, signal) =>
+    apiRequest('/body-metrics/calculate', {
         method: 'POST',
         body: JSON.stringify(payload),
         signal,
     });
-}
+export const updateUserProfile = (payload) =>
+    apiRequest('/profile', { method: 'PUT', body: JSON.stringify(payload) });
 
-export function fetchMenus(params = {}, signal) {
-    const query = new URLSearchParams();
-    Object.entries(params).forEach(([key, value]) => {
-        if (value !== '' && value !== null && value !== undefined) {
-            query.set(key, String(value));
-        }
-    });
-
-    const queryString = query.toString();
-    return apiRequest(`/menus${queryString ? `?${queryString}` : ''}`, { signal });
-}
-
-export function fetchArticles(params = {}, signal) {
-    const query = new URLSearchParams();
-    Object.entries(params).forEach(([key, value]) => {
-        if (value !== '' && value !== null && value !== undefined) {
-            query.set(key, String(value));
-        }
-    });
-
-    const queryString = query.toString();
-    return apiRequest(`/articles${queryString ? `?${queryString}` : ''}`, { signal });
-}
-
-export function fetchMyWeeklyTrend(signal) {
-    return apiRequest('/trends/weekly', { signal });
-}
-
-export function registerAccount(payload) {
-    return apiRequest('/auth/register', {
+// Daily Intake, Food Logs & Diet Recommendations
+export const fetchTodayDailyLog = (signal) => apiRequest('/daily-logs/today', { signal });
+export const updateTodayDailyLog = (payload) =>
+    apiRequest('/daily-logs/today', { method: 'PUT', body: JSON.stringify(payload) });
+export const createFoodLog = (payload) =>
+    apiRequest('/food-logs', { method: 'POST', body: JSON.stringify(payload) });
+export const deleteFoodLog = (id) => apiRequest(`/food-logs/${id}`, { method: 'DELETE' });
+export const evaluateDietRecommendations = (payload, signal) =>
+    apiRequest('/recommendations/diet', {
         method: 'POST',
         body: JSON.stringify(payload),
+        signal,
     });
-}
 
-export function loginAccount(payload) {
-    return apiRequest('/auth/login', {
-        method: 'POST',
-        body: JSON.stringify(payload),
+// Padang v4.0 Killer Features (AI Vision, Padang Swap, Auto Meal Plan, Sugar Label)
+export const fetchPadangSwapMenus = (params = {}, signal) =>
+    apiRequest(`/padang/swap-menus${buildQuery(params)}`, { signal });
+export const checkSugarLabel = (payload) =>
+    apiRequest('/sugar-label/check', { method: 'POST', body: JSON.stringify(payload) });
+export const generateMealPlan = (payload) =>
+    apiRequest('/meal-plan/generate', { method: 'POST', body: JSON.stringify(payload) });
+export const analyzeMealPhoto = (formData) =>
+    apiRequest('/vision/analyze-meal', { method: 'POST', body: formData });
+
+// Catalog, Articles & Weekly Trends
+export const fetchMenus = (params = {}, signal) =>
+    apiRequest(`/menus${buildQuery(params)}`, { signal });
+export const fetchArticles = (params = {}, signal) =>
+    apiRequest(`/articles${buildQuery(params)}`, { signal });
+export const fetchMyWeeklyTrend = (signal) => apiRequest('/trends/weekly', { signal });
+
+// Admin CRUD
+export const fetchAdminMenus = (params = {}, signal) =>
+    apiRequest(`/admin/menus${buildQuery(params)}`, { signal });
+export const createAdminMenu = (payload) =>
+    apiRequest('/admin/menus', { method: 'POST', body: JSON.stringify(payload) });
+export const updateAdminMenu = (id, payload) =>
+    apiRequest(`/admin/menus/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
+export const updateAdminMenuStatus = (id, status) =>
+    apiRequest(`/admin/menus/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) });
+
+export const fetchAdminArticles = (params = {}, signal) =>
+    apiRequest(`/admin/articles${buildQuery(params)}`, { signal });
+export const createAdminArticle = (payload) =>
+    apiRequest('/admin/articles', { method: 'POST', body: JSON.stringify(payload) });
+export const updateAdminArticle = (id, payload) =>
+    apiRequest(`/admin/articles/${id}`, { method: 'PUT', body: JSON.stringify(payload) });
+export const updateAdminArticleStatus = (id, status) =>
+    apiRequest(`/admin/articles/${id}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status }),
     });
-}
-
-export function fetchMe(signal) {
-    return apiRequest('/auth/me', { signal });
-}
-
-export function logoutAccount() {
-    return apiRequest('/auth/logout', { method: 'POST' });
-}

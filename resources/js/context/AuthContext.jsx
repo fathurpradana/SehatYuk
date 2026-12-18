@@ -14,6 +14,18 @@ export function AuthProvider({ children }) {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(() => Boolean(getAuthToken()));
 
+    const refreshUser = useCallback(async (signal) => {
+        if (!getAuthToken()) {
+            setUser(null);
+            return null;
+        }
+
+        const response = await fetchMe(signal);
+        const nextUser = response.data?.user || null;
+        setUser(nextUser);
+        return nextUser;
+    }, []);
+
     useEffect(() => {
         const token = getAuthToken();
         if (!token) {
@@ -77,8 +89,9 @@ export function AuthProvider({ children }) {
             login,
             register,
             logout,
+            refreshUser,
         }),
-        [user, loading, login, register, logout]
+        [user, loading, login, register, logout, refreshUser]
     );
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

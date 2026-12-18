@@ -8,38 +8,25 @@ use App\Models\Menu;
 class HomeSummaryService
 {
     /**
-     * Build the public landing page payload from live database records.
+     * Build the Beranda summary payload with low-sugar diet menus and sourced articles.
      *
      * @return array<string, mixed>
      */
     public function getSummary(): array
     {
-        $tier1Menu = Menu::aktif()
-            ->where('kategori', 'masak')
-            ->where('estimasi_harga', 0)
+        $gramsPerSdt = (float) config('sehatyuk.grams_per_teaspoon', 4);
+
+        $featuredMenus = Menu::aktif()
+            ->where('level_gula', 'rendah')
+            ->orderBy('gula_gram')
             ->orderBy('id')
-            ->first();
-
-        $tier2Menu = Menu::aktif()
-            ->where('kategori', 'masak')
-            ->where('estimasi_harga', '>', 0)
-            ->orderBy('estimasi_harga')
-            ->first();
-
-        $tier3Menu = Menu::aktif()
-            ->where('kategori', 'warteg')
-            ->orderBy('estimasi_harga')
-            ->first();
-
-        $featuredMenus = collect([$tier1Menu, $tier2Menu, $tier3Menu])
-            ->filter()
-            ->unique('id')
-            ->values();
+            ->limit(3)
+            ->get();
 
         if ($featuredMenus->count() < 3) {
             $fallback = Menu::aktif()
                 ->whereNotIn('id', $featuredMenus->pluck('id'))
-                ->orderBy('estimasi_harga')
+                ->orderBy('gula_gram')
                 ->limit(3 - $featuredMenus->count())
                 ->get();
 
@@ -54,15 +41,22 @@ class HomeSummaryService
         return [
             'stats' => [
                 'total_menu_aktif' => Menu::aktif()->count(),
-                'total_menu_masak' => Menu::aktif()->where('kategori', 'masak')->count(),
-                'total_menu_warteg' => Menu::aktif()->where('kategori', 'warteg')->count(),
+                'total_menu_rendah_gula' => Menu::aktif()->where('level_gula', 'rendah')->count(),
+                'total_menu_masak' => Menu::aktif()->where('kategori_penyajian', 'masak')->count(),
                 'total_artikel_terbit' => Article::terbit()->count(),
-                'batas_tanggal_tua' => (int) config('sehatyuk.survival_mode_threshold', 15000),
+                'batas_gula_nasional_gram' => (int) config('sehatyuk.max_sugar_national_gram', 50),
             ],
             'featured_menus' => $featuredMenus->map(fn (Menu $menu) => [
                 'id' => $menu->id,
                 'nama_menu' => $menu->nama_menu,
-                'kategori' => $menu->kategori,
+                'jenis' => $menu->jenis,
+                'kategori_penyajian' => $menu->kategori_penyajian,
+                'cocok_diet' => $menu->cocok_diet,
+                'kalori_kkal' => $menu->kalori_kkal,
+                'gula_gram' => $menu->gula_gram,
+                'gula_sdt' => round($menu->gula_gram / $gramsPerSdt, 1),
+                'protein_gram' => $menu->protein_gram,
+                'level_gula' => $menu->level_gula,
                 'estimasi_harga' => $menu->estimasi_harga,
                 'alat_masak' => $menu->alat_masak,
                 'bahan_utama' => $menu->bahan_utama,

@@ -5,7 +5,7 @@ namespace App\Http\Requests;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class RecommendationPreviewRequest extends FormRequest
+class DietRecommendationRequest extends FormRequest
 {
     public function authorize(): bool
     {
@@ -21,22 +21,14 @@ class RecommendationPreviewRequest extends FormRequest
         $validIngredients = array_column(config('sehatyuk.master_slugs.bahan_utama', []), 'slug');
 
         return [
-            'alat_masak' => ['present', 'array'],
+            'tujuan_diet' => ['sometimes', Rule::in(['turun_bb', 'jaga_bb', 'naik_bb'])],
+            'alat_masak' => ['sometimes', 'array'],
             'alat_masak.*' => ['string', Rule::in($validTools)],
-            'bahan_tersedia' => ['present', 'array'],
+            'bahan_tersedia' => ['sometimes', 'nullable', 'array'],
             'bahan_tersedia.*' => ['string', Rule::in($validIngredients)],
-            'sisa_anggaran' => ['sometimes', 'integer', 'min:-1000000', 'max:10000000'],
-        ];
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    public function messages(): array
-    {
-        return [
-            'alat_masak.*.in' => 'Slug alat masak tidak valid dan harus berasal dari daftar master slug baku.',
-            'bahan_tersedia.*.in' => 'Slug bahan makanan tidak valid dan harus berasal dari daftar master slug baku.',
+            'sisa_anggaran' => ['sometimes', 'nullable', 'integer', 'min:-1000000', 'max:10000000'],
+            'sisa_gula_gram' => ['sometimes', 'nullable', 'numeric', 'min:-500', 'max:500'],
+            'sisa_kalori' => ['sometimes', 'nullable', 'integer', 'min:-5000', 'max:10000'],
         ];
     }
 }

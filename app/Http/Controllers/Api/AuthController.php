@@ -7,6 +7,7 @@ use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\RegisterRequest;
 use App\Models\User;
 use App\Models\UserProfile;
+use App\Services\BodyMetricsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,6 +16,8 @@ use Symfony\Component\HttpFoundation\Response;
 
 class AuthController extends Controller
 {
+    public function __construct(private readonly BodyMetricsService $bodyMetricsService) {}
+
     public function register(RegisterRequest $request): JsonResponse
     {
         $validated = $request->validated();
@@ -27,12 +30,23 @@ class AuthController extends Controller
                 'role' => 'user',
             ]);
 
+            $metrics = $this->bodyMetricsService->calculate(165.0, 62.0, 22, 'pria', 'sedang', 'jaga_bb', 60.0);
+
             UserProfile::create([
                 'user_id' => $created->id,
-                'target_air_ml' => 2000,
+                'tinggi_badan_cm' => 165.0,
+                'berat_badan_kg' => 62.0,
+                'target_berat_kg' => 60.0,
+                'usia' => 22,
+                'jenis_kelamin' => 'pria',
+                'level_aktivitas' => 'sedang',
+                'tujuan_diet' => 'jaga_bb',
+                'target_kalori' => $metrics['target_kalori'],
+                'batas_gula_gram' => $metrics['batas_gula_gram'],
+                'target_air_ml' => $metrics['target_air_ml'],
                 'target_tidur_jam' => 7.5,
-                'budget_harian_default' => 25000,
-                'alat_masak' => ['rice_cooker'],
+                'budget_harian_default' => 35000,
+                'alat_masak' => ['rice_cooker', 'kompor', 'wajan'],
             ]);
 
             return $created->load('profile');
@@ -98,17 +112,40 @@ class AuthController extends Controller
      */
     private function formatUser(User $user): array
     {
+        $profile = $user->profile;
+        $metrics = $profile
+            ? $this->bodyMetricsService->calculate(
+                $profile->tinggi_badan_cm,
+                $profile->berat_badan_kg,
+                $profile->usia,
+                $profile->jenis_kelamin,
+                $profile->level_aktivitas,
+                $profile->tujuan_diet,
+                $profile->target_berat_kg,
+            )
+            : null;
+
         return [
             'id' => $user->id,
             'name' => $user->name,
             'email' => $user->email,
             'role' => $user->role,
-            'profile' => $user->profile ? [
-                'target_air_ml' => $user->profile->target_air_ml,
-                'target_tidur_jam' => $user->profile->target_tidur_jam,
-                'budget_harian_default' => $user->profile->budget_harian_default,
-                'alat_masak' => $user->profile->alat_masak,
+            'profile' => $profile ? [
+                'tinggi_badan_cm' => $profile->tinggi_badan_cm,
+                'berat_badan_kg' => $profile->berat_badan_kg,
+                'target_berat_kg' => $profile->target_berat_kg,
+                'usia' => $profile->usia,
+                'jenis_kelamin' => $profile->jenis_kelamin,
+                'level_aktivitas' => $profile->level_aktivitas,
+                'tujuan_diet' => $profile->tujuan_diet,
+                'target_kalori' => $profile->target_kalori,
+                'batas_gula_gram' => $profile->batas_gula_gram,
+                'target_air_ml' => $profile->target_air_ml,
+                'target_tidur_jam' => $profile->target_tidur_jam,
+                'budget_harian_default' => $profile->budget_harian_default,
+                'alat_masak' => $profile->alat_masak ?? [],
             ] : null,
+            'body_metrics' => $metrics,
         ];
     }
 }

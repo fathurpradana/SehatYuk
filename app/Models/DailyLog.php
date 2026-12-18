@@ -14,9 +14,12 @@ class DailyLog extends Model
     protected $fillable = [
         'user_id',
         'tanggal',
+        'berat_badan_hari_ini',
         'air_ml',
         'durasi_tidur',
         'aktivitas_menit',
+        'target_kalori_harian',
+        'batas_gula_harian',
         'budget_awal',
         'bahan_tersedia',
     ];
@@ -25,9 +28,12 @@ class DailyLog extends Model
     {
         return [
             'tanggal' => 'date:Y-m-d',
+            'berat_badan_hari_ini' => 'float',
             'air_ml' => 'integer',
             'durasi_tidur' => 'float',
             'aktivitas_menit' => 'integer',
+            'target_kalori_harian' => 'integer',
+            'batas_gula_harian' => 'integer',
             'budget_awal' => 'integer',
             'bahan_tersedia' => 'array',
         ];

@@ -3,40 +3,39 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 const BASE_NAV_ITEMS = [
-    { to: '/', label: 'Beranda', end: true },
-    { to: '/stok-alat', label: 'Stok & Alat', end: false },
-    { to: '/masak-vs-beli', label: 'Masak vs Beli', end: false },
-    { to: '/kebiasaan-sehat', label: 'Kebiasaan Sehat', end: false },
+    { to: '/', label: 'Dashboard', end: true },
+    { to: '/padang-ai', label: 'Padang & AI', end: false },
+    { to: '/proporsi-target', label: 'Proporsi & Target', end: false },
+    { to: '/menu-diet', label: 'Menu Diet & Gula', end: false },
+    { to: '/tren-edukasi', label: 'Tren & Edukasi', end: false },
 ];
 
 export default function TopNavbar() {
     const [menuOpen, setMenuOpen] = useState(false);
-    const { user, isAuthenticated, isAdmin, logout } = useAuth();
+    const { user, isAuthenticated, logout } = useAuth();
     const navigate = useNavigate();
 
-    const navItems = isAdmin
-        ? [...BASE_NAV_ITEMS, { to: '/admin', label: 'Panel Admin', end: false }]
-        : BASE_NAV_ITEMS;
+    const navItems = BASE_NAV_ITEMS;
 
     const handleLogout = async () => {
         await logout();
         setMenuOpen(false);
-        navigate('/');
+        navigate('/masuk', { replace: true });
     };
 
     return (
         <header className="sticky top-0 z-40 border-b border-slate-200/90 bg-white/95 backdrop-blur">
             <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
                 <Link to="/" className="flex items-center gap-3 focus:outline-none">
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-700 text-sm font-extrabold tracking-tight text-white shadow-sm">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#0d224f] to-[#1d5bd6] text-sm font-extrabold tracking-tight text-white shadow-sm">
                         SY
                     </span>
                     <div className="leading-tight">
-                        <span className="block text-base font-bold tracking-tight text-slate-900">
-                            SehatYuk
+                        <span className="block text-base font-extrabold tracking-tight text-slate-900">
+                            SehatYuk <span className="text-blue-700">Padang</span>
                         </span>
                         <span className="block text-xs font-medium text-slate-500">
-                            Stok &amp; Alat Dulu • Baru Beli
+                            Proporsi Ideal • Gula Terkontrol
                         </span>
                     </div>
                 </Link>
@@ -49,9 +48,9 @@ export default function TopNavbar() {
                             end={item.end}
                             className={({ isActive }) =>
                                 [
-                                    'relative rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors',
+                                    'relative rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors',
                                     isActive
-                                        ? 'bg-blue-50 text-blue-700 after:absolute after:inset-x-2 after:-bottom-3 after:h-0.5 after:rounded-full after:bg-blue-700'
+                                        ? 'bg-blue-50 text-blue-700 after:absolute after:inset-x-3 after:-bottom-3 after:h-0.5 after:rounded-full after:bg-blue-700'
                                         : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
                                 ].join(' ')
                             }
@@ -61,37 +60,20 @@ export default function TopNavbar() {
                     ))}
                 </nav>
 
-                <div className="hidden items-center gap-3 md:flex">
-                    {isAuthenticated && user ? (
+                <div className="hidden items-center gap-2.5 md:flex">
+                    {isAuthenticated && user && (
                         <>
-                            <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-800">
+                            <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50/80 px-3 py-1.5 text-xs font-semibold text-blue-900">
+                                <span className="h-2 w-2 rounded-full bg-blue-600" aria-hidden="true" />
                                 {user.name}
-                                {isAdmin && (
-                                    <span className="rounded bg-blue-700 px-1.5 py-0.5 text-[10px] font-bold text-white uppercase">
-                                        Admin
-                                    </span>
-                                )}
                             </span>
                             <button
                                 type="button"
                                 onClick={handleLogout}
-                                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-100"
+                                className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-100"
                             >
                                 Keluar
                             </button>
-                        </>
-                    ) : (
-                        <>
-                            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3.5 py-1.5 text-xs font-semibold text-amber-800">
-                                <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />
-                                Hemat &amp; Sehat Anak Kos
-                            </span>
-                            <Link
-                                to="/masuk"
-                                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-600 px-5 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700"
-                            >
-                                Mulai
-                            </Link>
                         </>
                     )}
                 </div>
@@ -135,30 +117,20 @@ export default function TopNavbar() {
                             </NavLink>
                         ))}
                     </nav>
-                    <div className="mt-3 flex flex-col gap-2 border-t border-slate-100 pt-3">
-                        {isAuthenticated && user ? (
-                            <>
-                                <span className="text-xs font-semibold text-slate-600">
-                                    Masuk sebagai {user.name} ({user.role})
-                                </span>
-                                <button
-                                    type="button"
-                                    onClick={handleLogout}
-                                    className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-100"
-                                >
-                                    Keluar
-                                </button>
-                            </>
-                        ) : (
-                            <Link
-                                to="/masuk"
-                                onClick={() => setMenuOpen(false)}
-                                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-blue-600 px-4 text-sm font-semibold text-white hover:bg-blue-700"
+                    {isAuthenticated && user && (
+                        <div className="mt-3 flex flex-col gap-2 border-t border-slate-100 pt-3">
+                            <span className="text-xs font-semibold text-slate-600">
+                                Masuk sebagai {user.name} ({user.role})
+                            </span>
+                            <button
+                                type="button"
+                                onClick={handleLogout}
+                                className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-100"
                             >
-                                Masuk / Daftar
-                            </Link>
-                        )}
-                    </div>
+                                Keluar
+                            </button>
+                        </div>
+                    )}
                 </div>
             )}
         </header>

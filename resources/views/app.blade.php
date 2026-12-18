@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>SehatYuk — Cek Bahan &amp; Alat Dulu, Baru Terpaksa Beli</title>
+    <title>SehatYuk Padang — Asisten Diet, Gizi &amp; Kontrol Gula</title>
     @viteReactRefresh
     @vite(['resources/css/app.css', 'resources/js/app.jsx'])
 </head>

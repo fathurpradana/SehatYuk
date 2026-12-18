@@ -16,12 +16,18 @@ class FoodLog extends Model
         'menu_id',
         'nama_makanan',
         'waktu_makan',
+        'porsi',
+        'kalori_aktual',
+        'gula_aktual_gram',
         'harga_aktual',
     ];
 
     protected function casts(): array
     {
         return [
+            'porsi' => 'float',
+            'kalori_aktual' => 'integer',
+            'gula_aktual_gram' => 'float',
             'harga_aktual' => 'integer',
         ];
     }

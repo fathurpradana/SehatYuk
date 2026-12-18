@@ -16,8 +16,8 @@ class TrendController extends Controller
         $user = $request->user()->load('profile');
 
         return response()->json([
-            'message' => 'Tren mingguan akun berhasil dimuat.',
-            'data' => $this->trendService->getWeeklyTrend($user, false),
+            'message' => 'Tren mingguan diet & gula berhasil dimuat.',
+            'data' => $this->trendService->getWeeklyTrend($user),
         ]);
     }
 }

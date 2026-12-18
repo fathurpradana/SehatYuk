@@ -12,6 +12,15 @@ class UserProfile extends Model
 
     protected $fillable = [
         'user_id',
+        'tinggi_badan_cm',
+        'berat_badan_kg',
+        'target_berat_kg',
+        'usia',
+        'jenis_kelamin',
+        'level_aktivitas',
+        'tujuan_diet',
+        'target_kalori',
+        'batas_gula_gram',
         'target_air_ml',
         'target_tidur_jam',
         'budget_harian_default',
@@ -21,6 +30,12 @@ class UserProfile extends Model
     protected function casts(): array
     {
         return [
+            'tinggi_badan_cm' => 'float',
+            'berat_badan_kg' => 'float',
+            'target_berat_kg' => 'float',
+            'usia' => 'integer',
+            'target_kalori' => 'integer',
+            'batas_gula_gram' => 'integer',
             'target_air_ml' => 'integer',
             'target_tidur_jam' => 'float',
             'budget_harian_default' => 'integer',
